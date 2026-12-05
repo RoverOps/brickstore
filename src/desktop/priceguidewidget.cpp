@@ -167,13 +167,13 @@ PriceGuideWidget::PriceGuideWidget(QWidget *parent)
     updateVatType(BrickLink::core()->priceGuideCache()->currentVatType());
 }
 
-void PriceGuideWidget::setInfoText(const QString &text, const QString &toolTip)
+void PriceGuideWidget::setInfoText(const QString &infoText, const QString &infoToolTip)
 {
     const bool hadText = !d->m_infoLabel->text().isEmpty();
-    d->m_infoLabel->setText(text);
-    d->m_infoLabel->setToolTip(toolTip);
+    d->m_infoLabel->setText(infoText);
+    d->m_infoLabel->setToolTip(infoToolTip);
 
-    if (hadText != !text.isEmpty())
+    if (hadText != !infoText.isEmpty())
         recalcLayout(); // the minimum height depends on whether there is info text
 }
 

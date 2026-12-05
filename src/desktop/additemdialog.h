@@ -70,7 +70,7 @@ private:
     double tierPriceValue(int i);
     void updateAddHistoryText();
     void updateStoreInventoryInfo();
-    QCoro::Task<> loadStoreInventory();
+    QCoro::Task<> storeInfoLinkActivated(QString link);
     static QString addhistoryTextFor(const QDateTime &when, const BrickLink::Lot &lot);
 
     QByteArray saveState() const;

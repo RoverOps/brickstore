@@ -37,7 +37,7 @@ public:
 
     // Extra rich-text info shown in the free space below the price table.
     // Links in the text are reported via infoLinkActivated().
-    void setInfoText(const QString &text, const QString &toolTip = { });
+    void setInfoText(const QString &infoText, const QString &infoToolTip = { });
 
 public slots:
     void setLayout(PriceGuideWidget::Layout l);
