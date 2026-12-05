@@ -1,0 +1,73 @@
+# Builds the modified BrickStore (store inventory info in the "Add Items" dialog)
+# for Windows x64 only, and publishes the ready-to-run folder as a zip file on the
+# Releases page of this repository.
+
+name: Build BrickStore mod (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - inventory-info
+
+permissions:
+  contents: write   # needed to publish the release with the zip file
+
+env:
+  BRICKSTORE_QT_DESKTOP_VERSION: '6.11.2'
+  BRICKSTORE_GUI_QT6_INSTALLER_MODULES: >-
+      qtquick3d qtshadertools qtquicktimeline qt5compat qtimageformats qtmultimedia qthttpserver qtwebsockets
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-windows:
+    name: "Windows Intel 64bit"
+    runs-on: windows-2022
+
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        fetch-depth: 0
+
+    - uses: ./.github/actions/install-qt
+      with:
+        os: windows
+        version: ${{ env.BRICKSTORE_QT_DESKTOP_VERSION }}
+        host: windows
+        arch: win64_msvc2022_64
+        dir: msvc2022_64
+        modules: ${{ env.BRICKSTORE_GUI_QT6_INSTALLER_MODULES }}
+
+    - name: Build for Windows
+      run: |
+        choco install ninja
+        call "C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Auxiliary/Build/vcvars64.bat" || exit /b 1
+        set PATH=%Qt6_DIR%\bin;%PATH%
+        call %Qt6_DIR%\bin\qt-cmake.bat -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSENTRY=OFF -B build -S . || exit /b 1
+        cmake --build build --config RelWithDebInfo --parallel --target deploy || exit /b 1
+      shell: cmd
+
+    - name: Package as zip
+      run: |
+        mkdir -p dist
+        cp -r build/bin dist/BrickStore-mod
+        cd dist
+        7z a -tzip ../BrickStore-mod-windows-x64.zip BrickStore-mod '-xr!*.pdb'
+
+    - name: Upload the zip as a workflow artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: BrickStore-mod-windows-x64
+        path: BrickStore-mod-windows-x64.zip
+
+    - name: Publish the zip as a release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release create "mod-build-${{ github.run_number }}" BrickStore-mod-windows-x64.zip \
+            --target "${{ github.sha }}" --prerelease \
+            --title "BrickStore mod build ${{ github.run_number }}" \
+            --notes "Unofficial build of BrickStore with store inventory info in the Add Items dialog."
